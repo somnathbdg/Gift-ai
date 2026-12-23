@@ -18,6 +18,7 @@ import { SavedGiftsDrawer } from './components/SavedGiftsDrawer';
 import { Product, GiftFinderInputs, RecommendationResponse } from './types';
 import { fetchProducts, checkServerHealth, adminVerifyAuthApi, adminLogoutApi } from './services/api';
 import { SEED_PRODUCTS } from './data/seedProducts';
+import { HOME_TITLE, HOME_DESCRIPTION, SITE, resolveGuide } from './seo/pages';
 
 export default function App() {
   // Navigation & Views
@@ -134,22 +135,21 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Sync homepage title and canonical URL when returning to home view
+  // Keep metadata in sync with client-side navigation, not just direct requests.
   useEffect(() => {
-    if (currentView === 'home') {
-      document.title = 'Perfect Gift AI | Personalized Gift Ideas for Every Occasion';
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute(
-          'content',
-          'Discover personalized gift ideas with Perfect Gift AI. Find thoughtful gifts for birthdays, anniversaries, holidays and special occasions, tailored to their interests and your budget.'
-        );
-      }
-      const canonical = document.querySelector('link[rel="canonical"]');
-      if (canonical) {
-        canonical.setAttribute('href', 'https://shop.todkart.com/');
-      }
-    }
+    if (currentView === 'seo-page') return;
+    const home=currentView==='home';
+    const label=({'search':'Browse Gift Ideas','finder':'AI Gift Finder','personalization':'Gift Personalization','message-generator':'Gift Message Generator','digital-card':'Digital Gift Card','admin':'Admin Dashboard','results':'Gift Recommendations'} as Record<string,string>)[currentView] || 'Perfect Gift AI';
+    const title=home?HOME_TITLE:label+' | Perfect Gift AI';
+    const desc=home?HOME_DESCRIPTION:'Use the '+label.toLowerCase()+' at Perfect Gift AI.';
+    const canonical=SITE+(home?'/':window.location.pathname);
+    const noindex=!home||Boolean(new URLSearchParams(location.search).get('saved')||new URLSearchParams(location.search).get('savedIds'));
+    document.title=title;
+    for(const [name,content] of Object.entries({'description':desc,'robots':noindex?'noindex, follow':'index, follow','googlebot':noindex?'noindex, follow':'index, follow','twitter:title':title,'twitter:description':desc}))document.querySelector('meta[name="'+name+'"]')?.setAttribute('content',content);
+    for(const [property,content] of Object.entries({'og:title':title,'og:description':desc,'og:url':canonical}))document.querySelector('meta[property="'+property+'"]')?.setAttribute('content',content);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href',canonical);
+    document.getElementById('seo-page-jsonld')?.remove();
+    if(home){const script=document.createElement('script');script.id='seo-page-jsonld';script.type='application/ld+json';script.textContent=JSON.stringify({'@context':'https://schema.org','@type':'WebSite',name:'Perfect Gift AI',url:SITE+'/'});document.head.appendChild(script);}
   }, [currentView]);
 
   const verifyAdminSession = async () => {
@@ -240,7 +240,7 @@ export default function App() {
         .toLowerCase()
         .replace(/^\/+|\/+$/g, '');
 
-      nextPath = `/${slug}`;
+      nextPath = `/${resolveGuide(slug)?.slug || slug}`;
     } else if (view === 'search') {
       nextPath = '/search';
     } else if (view === 'finder') {

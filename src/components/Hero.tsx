@@ -28,7 +28,7 @@ export const Hero: React.FC<HeroProps> = ({ onStartFinder, onScrollToHowItWorks 
 
         {/* Headline */}
         <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-extrabold text-stone-900 tracking-tight leading-[1.15] max-w-4xl mx-auto mb-6">
-          Find a Gift They'll <span className="text-rose-700 italic font-serif">Actually</span> Love.
+          Personalized Gift Ideas They'll <span className="text-rose-700 italic font-serif">Actually</span> Love.
         </h1>
 
         {/* Subheadline */}

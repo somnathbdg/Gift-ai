@@ -140,6 +140,8 @@ export const PopularOccasions: React.FC<PopularOccasionsProps> = ({ onSelectOcca
               : occ.name === 'Anniversary' ? 'anniversary-gifts'
               : occ.name === "Mother's Day" ? 'gifts-for-mom'
               : occ.name === "Father's Day" ? 'gifts-for-dad'
+              : occ.name === "Valentine's Day" ? 'valentines-day'
+              : occ.name === 'Diwali & Festive' ? 'diwali-festive'
               : occ.name.toLowerCase().replace(/\s+/g, '-');
 
             return (
